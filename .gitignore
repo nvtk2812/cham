@@ -3,3 +3,5 @@
 /.agents/
 /implement/
 /log_project/
+/frontend/node_modules/
+/frontend/dist/
