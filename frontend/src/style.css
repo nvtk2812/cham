@@ -1,0 +1,134 @@
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --muted: #475569;
+  --border: #dbe3f0;
+  --accent: #3b6fd8;
+  --focus: #2563eb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+.page {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.page-header {
+  margin-block-end: 1.25rem;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.template-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.template-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.template-card:hover {
+  border-color: var(--accent);
+}
+
+.template-card:focus-visible,
+.back-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.template-thumb {
+  display: block;
+  width: 100%;
+  margin-block-end: 0.75rem;
+}
+
+.template-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.template-name {
+  font-weight: 600;
+}
+
+.template-code {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.scene-bar {
+  margin-block-end: 1rem;
+}
+
+.back-button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background-color: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  border-color: var(--accent);
+}
+
+.scene-stage {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background-color: var(--surface);
+}
+
+.rabbit-scene {
+  display: block;
+  width: 100%;
+  max-height: 20rem;
+  height: auto;
+}
