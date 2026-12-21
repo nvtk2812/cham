@@ -1,5 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Rabbit, type BlanketColor } from './Rabbit';
+import {
+  applySystemReducedMotion,
+  createInitialMotionState,
+  getEffectiveMotion,
+  getSystemReducedMotion,
+  subscribeSystemReducedMotion,
+  toggleUserMotion,
+  type MotionState,
+} from './motion';
 
 interface TemplateItem {
   id: 'G001';
@@ -21,7 +30,18 @@ const TEMPLATES: readonly TemplateItem[] = [
 export function App() {
   // Nơi lưu mẫu đang được chọn: null = đang ở kho mẫu, 'G001' = đang xem cảnh Thỏ ngủ.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Nguồn sự thật duy nhất cho chuyển động: mặc định theo thiết bị, tự đồng bộ khi OS đổi.
+  const [motionState, setMotionState] = useState<MotionState>(() =>
+    createInitialMotionState(getSystemReducedMotion()),
+  );
 
+  useEffect(() => {
+    return subscribeSystemReducedMotion((reduced) => {
+      setMotionState(applySystemReducedMotion(reduced));
+    });
+  }, []);
+
+  const motionEnabled = getEffectiveMotion(motionState);
   const selectedTemplate =
     TEMPLATES.find((item) => item.id === selectedId) ?? null;
 
@@ -29,6 +49,7 @@ export function App() {
     <div className="page">
       <header className="page-header">
         <h1 className="brand">Chạm</h1>
+        <p className="demo-note">Bản thử trên máy — chưa có nút gửi quà.</p>
       </header>
 
       <main className="page-main">
@@ -48,7 +69,11 @@ export function App() {
                     onClick={() => setSelectedId(template.id)}
                   >
                     <span className="template-thumb">
-                      <Rabbit blanket={template.defaultBlanket} decorative />
+                      <Rabbit
+                        blanket={template.defaultBlanket}
+                        decorative
+                        animated={false}
+                      />
                     </span>
                     <span className="template-meta">
                       <span className="template-name">{template.name}</span>
@@ -66,10 +91,18 @@ export function App() {
             <div className="scene-bar">
               <button
                 type="button"
-                className="back-button"
+                className="action-button"
                 onClick={() => setSelectedId(null)}
               >
                 ← Về kho mẫu
+              </button>
+              <button
+                type="button"
+                className="action-button"
+                aria-pressed={motionEnabled}
+                onClick={() => setMotionState((prev) => toggleUserMotion(prev))}
+              >
+                {motionEnabled ? 'Chuyển động: Bật' : 'Chuyển động: Tắt'}
               </button>
             </div>
 
@@ -78,7 +111,10 @@ export function App() {
             </h2>
 
             <div className="scene-stage">
-              <Rabbit blanket={selectedTemplate.defaultBlanket} />
+              <Rabbit
+                blanket={selectedTemplate.defaultBlanket}
+                animated={motionEnabled}
+              />
             </div>
           </section>
         )}
