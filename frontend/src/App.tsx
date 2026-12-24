@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Rabbit, type BlanketColor } from './Rabbit';
+import { analyzeMessage, MESSAGE_LIMIT } from './message';
 import {
   applySystemReducedMotion,
   createInitialMotionState,
@@ -30,6 +31,11 @@ const TEMPLATES: readonly TemplateItem[] = [
 export function App() {
   // Nơi lưu mẫu đang được chọn: null = đang ở kho mẫu, 'G001' = đang xem cảnh Thỏ ngủ.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Giữ nguyên bản gõ. Chỉ dùng lời đã chuẩn hóa để xem trước và đếm.
+  const [draft, setDraft] = useState('');
+  const [hasEdited, setHasEdited] = useState(false);
+  const message = analyzeMessage(draft);
+  const showError = hasEdited && message.error !== null;
   // Nguồn sự thật duy nhất cho chuyển động: mặc định theo thiết bị, tự đồng bộ khi OS đổi.
   const [motionState, setMotionState] = useState<MotionState>(() =>
     createInitialMotionState(getSystemReducedMotion()),
@@ -115,6 +121,34 @@ export function App() {
                 blanket={selectedTemplate.defaultBlanket}
                 animated={motionEnabled}
               />
+              {message.text && <p className="scene-message">{message.text}</p>}
+            </div>
+
+            <div className="message-editor">
+              <div className="message-heading">
+                <label htmlFor="gift-message">Lời nhắn của bạn</label>
+                <span id="message-count">{message.count}/{MESSAGE_LIMIT} ký tự</span>
+              </div>
+              <textarea
+                id="gift-message"
+                rows={3}
+                placeholder="Mai thi rồi, ngủ sớm nha thỏ…"
+                value={draft}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setHasEdited(true);
+                }}
+                onBlur={() => setHasEdited(true)}
+                aria-invalid={showError}
+                aria-describedby="message-count message-help"
+              />
+              <p id="message-help" aria-live="polite">
+                {showError
+                  ? message.error === 'empty'
+                    ? 'Hãy nhập lời nhắn cho người nhận.'
+                    : `Lời nhắn vượt ${message.count - MESSAGE_LIMIT} ký tự. Hãy rút ngắn lại.`
+                  : 'Lời nhắn sẽ hiện ngay bên dưới chú thỏ.'}
+              </p>
             </div>
           </section>
         )}
